@@ -4,19 +4,15 @@
 
 Pontos de incidente para o servidor dedicado do Automobilista 2, cobrados só de quem causou a batida. É um addon Lua, sem programa para instalar.
 
-## O problema
+## Como começou
 
-Eu queria pontos de incidente no meu servidor, como outros simuladores têm. O evento `Impact` do servidor avisa que dois carros se tocaram, mas não diz quem causou. A minha primeira versão usava a força da batida, que é parecida dos dois lados: quase sempre cobrava dos dois, inclusive da vítima. Ela também regravava o histórico inteiro a cada incidente, e o servidor parava por uns 230 ms.
+Quem já entrou num lobby aberto conhece a primeira curva. Eu queria que no meu servidor o piloto percebesse logo que ali existe regra: bateu, soma ponto; somou demais, sai.
 
-## A solução
+Liguei a primeira versão em maio. Em três meses ela anotou 21.151 incidentes, e esse arquivo mostrou dois defeitos. Em cerca de 1.235 batidas, os dois pilotos tinham sido punidos: o servidor diz com que força dois carros se tocaram, mas a força é quase igual dos dois lados, então quem levava a batida pagava junto. E cada incidente regravava o histórico inteiro, o que parava o servidor por uns 230 ms. Toda batida virava também uma parada do servidor.
 
-Julgar pelo que aconteceu antes do contato, e não pela força. Quem chegou mais rápido por trás, mergulhou, fechou a porta, voltou para a pista em cima de alguém ou freou sem motivo é o culpado. Quando não está claro, ninguém paga.
+A versão nova volta aos segundos antes do contato. Quem vinha mais rápido por trás? Quem mudou de linha? Quem voltou para a pista em cima de alguém? A freada sem motivo deu mais trabalho, porque frear cedo, sozinho, não é crime. O addon precisou aprender onde cada modelo de carro costuma frear em cada pista para poder dizer que alguém freou 80 metros antes da hora.
 
-## Como construí
-
-O addon guarda os últimos segundos da posição de cada carro, descontando o ping de cada piloto. Quando dois carros se tocam, ele volta no tempo, compara as duas trajetórias e escolhe a regra que se encaixa. Ele também aprende onde cada modelo de carro freia em cada pista, para reconhecer uma freada sem motivo. Agora cada acontecimento só acrescenta uma linha a um arquivo.
-
-Para saber se era justo, fiz um simulador que bate carros de 23 jeitos diferentes, com internet boa e ruim, e comparei a decisão com o que aconteceu de verdade.
+Quando não dá para saber, ninguém paga. Prefiro deixar passar uma a punir quem foi atingido.
 
 ## O que ele faz
 

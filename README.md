@@ -4,19 +4,15 @@
 
 Incident points for the Automobilista 2 dedicated server, charged only to the driver who caused the crash. A Lua addon, with no program to install.
 
-## The problem
+## How it started
 
-I wanted incident points in my server, as other simulators have. The server's `Impact` event says that two cars touched, but not who caused it. My first version used the force of the impact, which is similar on both sides: it almost always charged both drivers, the victim included. It also rewrote its whole history on every incident, and the server stopped for about 230 ms each time.
+Anyone who has joined an open lobby knows what the first corner is like. On my server, I wanted drivers to notice early that there are rules: hit someone, get points; get too many, you are out.
 
-## The solution
+I turned on the first version in May. In three months it recorded 21,151 incidents, and that file showed two flaws. In about 1,235 crashes, both drivers had been punished: the server says how hard two cars touched, but the force is almost the same on both sides, so whoever got hit was paying too. And each incident rewrote the whole history, which froze the server for about 230 ms. Every crash also made the server pause.
 
-Judge by what happened before the contact, not by the force. Whoever arrived faster from behind, dived, closed the door, rejoined on top of someone or braked for no reason is to blame. When it is not clear, nobody pays.
+The new version goes back over the seconds before the contact. Who was coming faster from behind? Who changed line? Who came back onto the track on top of someone? Brake checks took more work, because braking early is not a crime in itself. The addon had to learn where each car model normally brakes on each track before it could say that someone braked 80 metres too soon.
 
-## How I built it
-
-The addon keeps the last seconds of every car's position, discounting each driver's ping. When two cars touch, it goes back in time, compares the two paths and picks the rule that fits. It also learns where each car model brakes on each track, to recognise a brake check. Now each event adds a single line to a file.
-
-To know whether it was fair, I wrote a simulator that crashes cars in 23 different ways, with good and bad internet, and compared the decision with what really happened.
+When there is no way to tell, nobody pays. I would rather let one go than punish someone who was hit.
 
 ## What it does
 
