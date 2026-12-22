@@ -4,11 +4,21 @@
 
 Incident points for the Automobilista 2 dedicated server, charged only to the driver who caused the crash. A Lua addon, with no program to install.
 
-![Simulated crashes, new and old version side by side](docs/img/simulacoes.png)
+## The problem
 
-*The page [`docs/simulacoes.html`](docs/simulacoes.html) animates every simulated case (download it and open it in the browser).*
+I wanted incident points in my server, as other simulators have. The server's `Impact` event says that two cars touched, but not who caused it. My first version used the force of the impact, which is similar on both sides: it almost always charged both drivers, the victim included. It also rewrote its whole history on every incident, and the server stopped for about 230 ms each time.
 
-## What I built and why
+## The solution
+
+Judge by what happened before the contact, not by the force. Whoever arrived faster from behind, dived, closed the door, rejoined on top of someone or braked for no reason is to blame. When it is not clear, nobody pays.
+
+## How I built it
+
+The addon keeps the last seconds of every car's position, discounting each driver's ping. When two cars touch, it goes back in time, compares the two paths and picks the rule that fits. It also learns where each car model brakes on each track, to recognise a brake check. Now each event adds a single line to a file.
+
+To know whether it was fair, I wrote a simulator that crashes cars in 23 different ways, with good and bad internet, and compared the decision with what really happened.
+
+## What it does
 
 | What | Why |
 |---|---|
@@ -21,6 +31,12 @@ Incident points for the Automobilista 2 dedicated server, charged only to the dr
 | **One line per event** in a file per session | The first version rewrote its whole 4.8 MB history on every incident and froze the server for about 230 ms each time |
 
 ### Simulation results
+
+I built a page that animates every simulated crash, with the old and the new version side by side. In the image, car 1 hits car 2 from behind on the straight. The left list shows how many of the 40 repetitions each version got right (new: 40, old: 18). At the bottom, who paid: the old version charged car 2, the victim; the new one charged car 1.
+
+![Simulated crash: new and old version side by side](docs/img/simulacoes.png)
+
+To see the animations, download [`docs/simulacoes.html`](docs/simulacoes.html) and open it in the browser. The totals for all cases:
 
 23 kinds of incident, 40 times each, with random speed, corner and network delay.
 

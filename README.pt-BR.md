@@ -4,11 +4,21 @@
 
 Pontos de incidente para o servidor dedicado do Automobilista 2, cobrados só de quem causou a batida. É um addon Lua, sem programa para instalar.
 
-![Batidas simuladas, versão nova e antiga lado a lado](docs/img/simulacoes.png)
+## O problema
 
-*A página [`docs/simulacoes.html`](docs/simulacoes.html) mostra cada caso simulado em animação (baixe e abra no navegador).*
+Eu queria pontos de incidente no meu servidor, como outros simuladores têm. O evento `Impact` do servidor avisa que dois carros se tocaram, mas não diz quem causou. A minha primeira versão usava a força da batida, que é parecida dos dois lados: quase sempre cobrava dos dois, inclusive da vítima. Ela também regravava o histórico inteiro a cada incidente, e o servidor parava por uns 230 ms.
 
-## O que fiz e por quê
+## A solução
+
+Julgar pelo que aconteceu antes do contato, e não pela força. Quem chegou mais rápido por trás, mergulhou, fechou a porta, voltou para a pista em cima de alguém ou freou sem motivo é o culpado. Quando não está claro, ninguém paga.
+
+## Como construí
+
+O addon guarda os últimos segundos da posição de cada carro, descontando o ping de cada piloto. Quando dois carros se tocam, ele volta no tempo, compara as duas trajetórias e escolhe a regra que se encaixa. Ele também aprende onde cada modelo de carro freia em cada pista, para reconhecer uma freada sem motivo. Agora cada acontecimento só acrescenta uma linha a um arquivo.
+
+Para saber se era justo, fiz um simulador que bate carros de 23 jeitos diferentes, com internet boa e ruim, e comparei a decisão com o que aconteceu de verdade.
+
+## O que ele faz
 
 | O quê | Por quê |
 |---|---|
@@ -21,6 +31,12 @@ Pontos de incidente para o servidor dedicado do Automobilista 2, cobrados só de
 | **Uma linha por acontecimento** num arquivo por sessão | A primeira versão regravava o histórico inteiro, de 4,8 MB, a cada incidente e parava o servidor por uns 230 ms |
 
 ### Resultado das simulações
+
+Fiz uma página que anima cada batida simulada, com a versão antiga e a nova lado a lado. Na imagem, o carro 1 bate atrás do carro 2 na reta. A lista da esquerda mostra quantas das 40 repetições cada versão acertou (nova: 40, antiga: 18). Embaixo, quem pagou: a versão antiga cobrou do carro 2, a vítima; a nova cobrou do carro 1.
+
+![Batida simulada: versão nova e antiga lado a lado](docs/img/simulacoes.png)
+
+Para ver as animações, baixe [`docs/simulacoes.html`](docs/simulacoes.html) e abra no navegador. O total de todos os casos:
 
 23 tipos de incidente, 40 vezes cada, com velocidade, curva e atraso de internet sorteados.
 
