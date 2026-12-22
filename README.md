@@ -8,7 +8,7 @@ Incident points for the Automobilista 2 dedicated server, charged only to the dr
 
 Anyone who has joined an open lobby knows what the first corner is like. On my server, I wanted drivers to notice early that there are rules: hit someone, get points; get too many, you are out.
 
-I turned on the first version in May. In three months it recorded 21,151 incidents, and that file showed two flaws. In about 1,235 crashes, both drivers had been punished: the server says how hard two cars touched, but the force is almost the same on both sides, so whoever got hit was paying too. And each incident rewrote the whole history, which froze the server for about 230 ms. Every crash also made the server pause.
+I turned on the first version in May. In three months it recorded 21,151 incidents, and that file showed two flaws. In about 1,235 crashes, both drivers had been punished: the server says how hard two cars touched, but the force is almost the same on both sides, so whoever got hit was paying too. And each incident rewrote the whole history, which froze the server for about 230 ms.
 
 The new version goes back over the seconds before the contact. Who was coming faster from behind? Who changed line? Who came back onto the track on top of someone? Brake checks took more work, because braking early is not a crime in itself. The addon had to learn where each car model normally brakes on each track before it could say that someone braked 80 metres too soon.
 

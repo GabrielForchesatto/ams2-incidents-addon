@@ -8,7 +8,7 @@ Pontos de incidente para o servidor dedicado do Automobilista 2, cobrados só de
 
 Quem já entrou num lobby aberto conhece a primeira curva. Eu queria que no meu servidor o piloto percebesse logo que ali existe regra: bateu, soma ponto; somou demais, sai.
 
-Liguei a primeira versão em maio. Em três meses ela anotou 21.151 incidentes, e esse arquivo mostrou dois defeitos. Em cerca de 1.235 batidas, os dois pilotos tinham sido punidos: o servidor diz com que força dois carros se tocaram, mas a força é quase igual dos dois lados, então quem levava a batida pagava junto. E cada incidente regravava o histórico inteiro, o que parava o servidor por uns 230 ms. Toda batida virava também uma parada do servidor.
+Liguei a primeira versão em maio. Em três meses ela anotou 21.151 incidentes, e esse arquivo mostrou dois defeitos. Em cerca de 1.235 batidas, os dois pilotos tinham sido punidos: o servidor diz com que força dois carros se tocaram, mas a força é quase igual dos dois lados, então quem levava a batida pagava junto. E cada incidente regravava o histórico inteiro, o que parava o servidor por uns 230 ms.
 
 A versão nova volta aos segundos antes do contato. Quem vinha mais rápido por trás? Quem mudou de linha? Quem voltou para a pista em cima de alguém? A freada sem motivo deu mais trabalho, porque frear cedo, sozinho, não é crime. O addon precisou aprender onde cada modelo de carro costuma frear em cada pista para poder dizer que alguém freou 80 metros antes da hora.
 
