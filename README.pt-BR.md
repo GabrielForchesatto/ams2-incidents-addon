@@ -22,13 +22,13 @@ Para saber se era justo, fiz um simulador que bate carros de 23 jeitos diferente
 
 | O quê | Por quê |
 |---|---|
-| **Culpa pela trajetória**: guarda os últimos segundos da posição de cada carro e decide quem bateu atrás, mergulhou, fechou a porta, voltou para a pista em cima de alguém ou freou sem motivo | O evento `Impact` avisa que dois carros se tocaram. Ele não diz quem causou, e a força vem parecida dos dois lados. A minha primeira versão usava a força e quase sempre cobrava dos dois |
+| **Culpa pela trajetória**: guarda os últimos segundos da posição de cada carro e decide quem bateu atrás, mergulhou, fechou a porta, voltou para a pista em cima de alguém ou freou sem motivo | A força da batida não diz quem causou; o caminho dos dois carros diz |
 | **Na dúvida, ninguém paga** | Uma punição injusta é pior do que uma que passou batida |
 | **Freada sem motivo**: aprende onde cada modelo de carro costuma frear em cada pista | Quem freia forte 80 m antes do ponto normal, com a pista livre à frente, é quem causou a batida |
 | **A vítima não paga** o muro ou a saída de pista logo depois de ser atingida | Ser atingido já custa a corrida. Não deveria custar pontos também |
 | **Desconto do ping** | O servidor recebe a posição de cada carro com um atraso diferente |
 | **Três modos**: só anotar, avisar no chat, avisar e expulsar | O organizador confere as decisões por algumas corridas antes de deixar punir |
-| **Uma linha por acontecimento** num arquivo por sessão | A primeira versão regravava o histórico inteiro, de 4,8 MB, a cada incidente e parava o servidor por uns 230 ms |
+| **Uma linha por acontecimento** num arquivo por sessão | Gravar um incidente não para mais o servidor |
 
 ### Resultado das simulações
 

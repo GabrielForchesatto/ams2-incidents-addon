@@ -22,13 +22,13 @@ To know whether it was fair, I wrote a simulator that crashes cars in 23 differe
 
 | What | Why |
 |---|---|
-| **Blame by trajectory**: keeps the last seconds of every car's position and decides who hit from behind, dived, closed the door, rejoined on top of someone or braked for no reason | The `Impact` event says two cars touched. It does not say who caused it, and the force is similar on both sides. My first version used the force and almost always charged both |
+| **Blame by trajectory**: keeps the last seconds of every car's position and decides who hit from behind, dived, closed the door, rejoined on top of someone or braked for no reason | The force of the impact does not say who caused it; the path of both cars does |
 | **When in doubt, nobody pays** | An unfair penalty is worse than a missed one |
 | **Brake check detection**: learns where each car model usually brakes on each track | Someone who brakes hard 80 m before the normal point, with a clear track ahead, is the one who caused the crash |
 | **The victim does not pay** for the wall or the run-off right after being hit | Being hit already costs the race. It should not cost points too |
 | **Ping compensation** | The server receives each car's position at a different delay |
 | **Three modes**: record only, warn in chat, warn and kick | The organiser can check the decisions for a few races before letting it punish |
-| **One line per event** in a file per session | The first version rewrote its whole 4.8 MB history on every incident and froze the server for about 230 ms each time |
+| **One line per event** in a file per session | Recording an incident no longer stops the server |
 
 ### Simulation results
 
