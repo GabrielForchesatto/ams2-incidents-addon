@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Batidas simuladas do addon de incidentes</title>
+<style>
+:root{color-scheme:dark;--bg:#111317;--card:#1b1f26;--chip:#262c35;--line:#39414d;--borda:#6b7684;--fg:#e8ebef;--dim:#a7b0bb;--acc:#1ca6ff;--ink:#04121d;--ok:#3ccf7a;--bad:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Segoe UI",sans-serif}h1,h2,p,ul{margin:0}h1,h2{font-family:Bahnschrift,"Segoe UI",sans-serif;font-weight:600}h1{font-size:32px;line-height:40px}h2{font-size:20px;line-height:28px}
+main{max-width:1280px;margin:0 auto;padding:32px}.dim{color:var(--dim)}.ap{font-size:14px;color:var(--dim)}.ok{color:var(--ok)}.ruim{color:var(--bad)}
+.duas{display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
+.casos{background:var(--card);border-radius:8px;padding:8px}.cab,.casos button{display:grid;grid-template-columns:minmax(0,1fr) 48px 56px;gap:8px;align-items:center;width:100%;padding:4px 12px}.cab{font-size:14px;color:var(--dim)}.cab span+span,.casos b{text-align:right;font-variant-numeric:tabular-nums;font-weight:400}
+.casos button{font:inherit;line-height:20px;color:var(--fg);background:none;border:1px solid transparent;border-radius:8px;min-height:48px;text-align:left;cursor:pointer}.casos button:hover{background:#20252d}.casos button[aria-current]{background:var(--chip)}.casos h2{font-size:16px;padding:16px 12px 4px}
+.cx{background:var(--card);border-radius:8px;padding:24px}canvas{display:block;width:100%;height:340px;background:#15181d;border-radius:8px;margin-top:16px}
+.ctl{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}.ctl button,.ctl select{font:inherit;color:var(--fg);background:var(--chip);border:1px solid var(--borda);border-radius:8px;min-height:44px;padding:0 16px}.ctl button{background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:600;min-width:128px;cursor:pointer}.ctl input{flex:1;min-width:160px;height:44px;accent-color:var(--acc)}.ctl label{display:flex;gap:8px;align-items:center;color:var(--dim)}#seg{font-variant-numeric:tabular-nums;width:72px;text-align:right}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.leg{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--dim)}.leg span{display:flex;align-items:center;gap:8px}.leg i{width:26px;height:12px;border-radius:3px;border:2px solid #a7b0bb}.leg i.v{border-style:dashed}.leg i.c{background:#a7b0bb}.leg i.z{background:#4a3c22;border-color:#4a3c22}[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse;margin-top:16px}th{font-weight:400;color:var(--dim);font-size:14px;text-align:left}th,td{padding:8px 16px 8px 0;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+.av{list-style:none;padding:0;display:grid;gap:4px;margin-top:8px}.av li{display:grid;grid-template-columns:80px 1fr;gap:8px}.av li span:first-child{color:var(--dim);font-variant-numeric:tabular-nums}.av li.ja{color:var(--fg)}.av li{color:var(--dim)}
+.txt{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}.txt ul{padding-left:20px;margin-top:8px;display:grid;gap:8px}
+@media(max-width:1000px){.duas,.txt{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<h1>Batidas simuladas</h1>
+<p class="dim">Cada caso foi repetido 40 vezes com velocidade, curva e atraso de internet sorteados. A animação mostra a primeira das 40.</p>
+<div class="duas"><div class="casos" id="casos"></div>
+<div><div class="cx"><h2 id="nome"></h2><canvas id="tela" role="img"></canvas>
+<div class="leg"><span><i class="c"></i>Onde o carro está</span><span><i class="v"></i>Última posição que o servidor recebeu</span><span id="lz"><i class="z"></i>Onde se costuma frear</span></div><p class="ap" id="zona" style="margin-top:8px"></p>
+<div class="ctl"><button id="toca">Reproduzir</button><input type="range" id="tempo" min="-2.5" max="3" step="0.01" aria-label="Tempo em segundos, zero é a batida"><span id="seg"></span><label>Velocidade<select id="vel"><option value="1">Normal</option><option value="0.5" selected>Metade</option><option value="0.2">Um quinto</option></select></label></div></div>
+<div class="cx" style="margin-top:16px"><h2>Quem pagou</h2><table id="pagou"></table><p id="motivo" style="margin-top:16px"></p></div>
+<div class="cx" style="margin-top:16px"><h2>O que o servidor avisou ao addon</h2><ul class="av" id="avisos"></ul></div></div></div>
+<div class="txt"><div class="cx"><h2>Como foi feito</h2><ul>
+<li>O caminho de cada carro vem de uma fórmula: velocidade, faixa da pista e raio da curva.</li>
+<li>O servidor recebe a posição a cada 100 ms, com 10 a 60 ms de atraso. Repeti com atraso de até 300 ms e com uma posição por segundo.</li>
+<li>O aviso da batida vem de um dos carros ou dos dois, com força quase igual, como a documentação do servidor descreve.</li>
+<li>Nos casos de freada, 12 carros passam antes pela reta. Com eles o addon aprende onde se costuma frear.</li>
+<li>O addon testado é o mesmo arquivo que está no servidor, rodando em Lua 5.3, a versão que o servidor usa.</li></ul></div>
+<div class="cx"><h2>O que isto não prova</h2><ul>
+<li>Não há física: depois da batida os carros seguem reto. Muro e saída de pista são avisos colocados na hora certa.</li>
+<li>As regras e os casos foram escritos por quem fez o addon. Acertar aqui não garante acertar numa corrida.</li>
+<li>Enquanto o addon não conhece a pista, a freada sem motivo engana: quem vem atrás leva a culpa. Fechada no meio da curva fica sem culpado.</li>
+<li>Os acertos do antigo nesses dois casos são sorte: quando só um carro avisa a batida, ele cobra desse carro.</li>
+<li>Ainda não se sabe de quanto em quanto tempo o servidor recebe as posições. O addon grava esse número em cada sessão.</li></ul></div></div>
+</main>
+<script>
+const D=/*DADOS*/[];
+const $=q=>document.querySelector(q),el=(t,p={},...f)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...f);return e},nf=(v,c)=>v.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+const COR={1:'#3987e5',2:'#d95926',3:'#199e70'};let C=D[0],t=-2.5,tocando=false,ult=0;const gira=(c,x)=>{const k=Math.max(0,Math.min(110,Math.round((x+2.5)/.05)));return(c.pts[k][2]||0)*Math.PI/180};
+const pos=(c,x)=>{const k=Math.max(0,Math.min(109.999,(x+2.5)/.05)),i=Math.floor(k),q=k-i,a=c.pts[i],b=c.pts[i+1];return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]};
+const mapa=(r,s,l)=>r?[r-(r-l)*Math.cos(s/r),(r-l)*Math.sin(s/r)]:[l,s];
+function desenha(){const cv=$('#tela'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!=Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const r=C.raio,P=C.carros.map(c=>pos(c,t)),ss=P.map(p=>p[0]),mn=Math.min(...ss),mx=Math.max(...ss),sc=(mn+mx)/2,z=Math.min(15,W*.86/(mx-mn+14)),a=r?sc/r:0,[cx,cz]=mapa(r,sc,1.5);
+ const T=(s,l)=>{const[x,y]=mapa(r,s,l),dx=x-cx,dz=y-cz;return[W/2+(dx*Math.sin(a)+dz*Math.cos(a))*z,H/2+(dx*Math.cos(a)-dz*Math.sin(a))*z]};
+ const m=W/2/z+20,ini=sc-m,fim=sc+m,L=(l,s0=ini,s1=fim)=>{g.beginPath();for(let s=s0;s<=s1+.01;s+=2){const p=T(Math.min(s,s1),l);s==s0?g.moveTo(...p):g.lineTo(...p)}};
+ g.beginPath();for(let s=ini;s<=fim;s+=2)g.lineTo(...T(s,-3.5));for(let s=fim;s>=ini;s-=2)g.lineTo(...T(s,8));g.closePath();g.fillStyle='#2a2f37';g.fill();
+ if(C.zona&&C.zona<fim&&C.zona+90>ini){const a0=Math.max(ini,C.zona),a1=Math.min(fim,C.zona+90);g.beginPath();g.moveTo(...T(a0,-3.5));g.lineTo(...T(a1,-3.5));g.lineTo(...T(a1,8));g.lineTo(...T(a0,8));g.closePath();g.fillStyle='#4a3c22';g.fill()}
+ g.strokeStyle='#8b95a1';g.lineWidth=2;L(-3.5);g.stroke();L(8);g.stroke();g.strokeStyle='#4a525d';g.lineWidth=1;for(let s=Math.ceil(ini/10)*10;s<=fim;s+=10){g.beginPath();g.moveTo(...T(s,-3.5));g.lineTo(...T(s,8));g.stroke()}
+ const carro=(c,x,cheio)=>{const p=pos(c,x),q=pos(c,x+.05),o=pos(c,x-.05),A=T(...p),B=T(...q),O=T(...o);let an=Math.atan2(B[1]-O[1],B[0]-O[0]);if(Math.hypot(B[0]-O[0],B[1]-O[1])<.5)an=0;an+=gira(c,x);g.save();g.translate(...A);g.rotate(an);const w=4.5*z,h=1.9*z;g.beginPath();g.roundRect(-w/2,-h/2,w,h,Math.min(5,h/4));if(cheio){g.fillStyle=COR[c.id];g.fill();g.rotate(-an);g.fillStyle='#fff';g.font=`600 ${Math.max(14,h*.62)}px "Segoe UI"`;g.textAlign='center';g.textBaseline='middle';if(h<15){g.fillText(c.id,0,-h/2-12)}else g.fillText(c.id,0,1)}else{g.strokeStyle=COR[c.id];g.setLineDash([5,4]);g.lineWidth=2;g.stroke()}g.restore()};
+ C.carros.forEach(c=>{let v=null;for(const e of C.chegou)if(e[0]==c.id&&e[1]<=t)v=e[2];if(v!=null)carro(c,v,false)});C.carros.forEach(c=>carro(c,t,true));
+ const im=C.eventos.filter(e=>e.nome=='Impact'&&t>=e.t&&t<e.t+.35);im.forEach(e=>{const p=T(...pos(C.carros.find(c=>c.id==e.carro),t)),q=e.outro>0?T(...pos(C.carros.find(c=>c.id==e.outro),t)):p;g.strokeStyle='#ffd34d';g.lineWidth=3;g.beginPath();g.arc((p[0]+q[0])/2,(p[1]+q[1])/2,18+(t-e.t)*90,0,7);g.stroke()});
+ $('#seg').textContent=(t>0?'+':'')+nf(t,1)+' s';$('#tempo').value=t;document.querySelectorAll('#avisos li').forEach(l=>l.classList.toggle('ja',t>=+l.dataset.t))}
+function passo(n){if(!tocando)return;t+=Math.min(.1,(n-ult)/1000)*$('#vel').value;ult=n;if(t>=3){t=3;para()}desenha();if(tocando)requestAnimationFrame(passo)}
+function para(){tocando=false;$('#toca').textContent=t>=3?'Ver de novo':'Reproduzir'}
+function toca(){if(t>=3)t=-2.5;tocando=true;ult=performance.now();$('#toca').textContent='Pausar';requestAnimationFrame(passo)}
+$('#toca').onclick=()=>tocando?(para(),desenha()):toca();$('#tempo').oninput=e=>{t=+e.target.value;para();desenha()};
+const M={atras:'bateu atrás',mergulho:'mergulhou',fechou:'fechou o outro',volta:'voltou para a pista em cima do outro',tirou:'tirou o outro da pista',rodou:'fez o outro rodar',mergulho_limpo:'mergulhou e encostou, mas o outro seguiu normal: sem pontos',freou:'freou sem motivo na frente do outro',acidente_frente:'bateu, mas o da frente freou por um acidente ou carro lento: ninguém paga',perdeu:'bateu, mas o da frente tinha rodado sozinho: ninguém paga',disputa:'toque de disputa',empurrado:'foi empurrado',parado:'carro parado na pista',sem_dados:'sem a posição dos carros',muro:'bateu no muro',saida:'saiu da pista',consequencia:'muro ou saída depois de ser batido'};
+function abre(k,anda){C=D[k];document.querySelectorAll('#casos button').forEach((b,i)=>+b.dataset.k==k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));$('#nome').textContent=C.nome;
+ const zd=C.zona?Math.round(C.zona-pos(C.carros[1],0)[0]):0;$('#lz').hidden=$('#zona').hidden=!C.zona;$('#zona').textContent=zd>0?`Os outros carros só freiam ${zd} m depois do lugar da batida.`:`A batida foi ${-zd} m depois do ponto em que todos começam a frear.`;
+ $('#tela').setAttribute('aria-label',`Vista de cima: ${C.nome}`);
+ const cel=(v,certo)=>el('td',{className:certo?'':'ruim',textContent:(v?`${v} ${v==1?'ponto':'pontos'}`:'Nada')+(certo?'':', errado')});
+ $('#pagou').replaceChildren(el('tr',{},...['Carro','Devia pagar','Addon antigo','Addon novo'].map(x=>el('th',{textContent:x}))),...C.carros.map(c=>{const d=C.devia.includes(c.id),a=C.antigo[c.id]||0,n=C.pagos[c.id]||0;return el('tr',{},el('td',{textContent:'Carro '+c.id}),el('td',{textContent:d?'Sim':'Não'}),cel(a,!!a==d),cel(n,!!n==d))}));
+ const L=C.linhas.map(l=>JSON.parse(l)).filter(l=>l.motivo),nome=x=>x.replace('Piloto','carro ');$('#motivo').replaceChildren(el('span',{className:'dim',textContent:'Decisão do novo: '}),L.map(l=>`${nome(l.piloto)} ${M[l.motivo]||l.motivo}${l.detalhe&&l.outro?` (${l.detalhe.replaceAll(' atras',' atrás').replace(' em 1 s',' em 1,0 s').replace(/(\d)\.(\d)/g,'$1,$2')})`:''}`).join('; ')+'.');
+ const E={Impact:e=>e.outro>0?`Batida avisada pelo carro ${e.carro}, com o carro ${e.outro}. Força ${e.forca}.`:`Carro ${e.carro} bateu no muro. Força ${e.forca}.`,CutTrackStart:e=>`Carro ${e.carro} saiu da pista.`,CutTrackEnd:e=>`Carro ${e.carro} voltou para a pista.`};
+ $('#avisos').replaceChildren(...C.eventos.slice().sort((a,b)=>a.t-b.t).map(e=>{const l=el('li',{},el('span',{textContent:(e.t>0?'+':'')+nf(e.t,2)+' s'}),el('span',{textContent:E[e.nome](e)}));l.dataset.t=e.t;return l}));
+ t=-2.5;para();desenha();if(anda&&!matchMedia('(prefers-reduced-motion:reduce)').matches)toca()}
+const bt=(c,k)=>{const b=el('button',{},el('span',{textContent:c.nome}),el('b',{textContent:c.certo,className:c.certo==40?'ok':c.certo?'':'ruim'}),el('b',{textContent:c.antigoCerto,className:'dim'}));b.dataset.k=k;b.onclick=()=>abre(k,true);return b};
+$('#casos').append(el('div',{className:'cab'},el('span',{textContent:'Acertos em 40'}),el('span',{textContent:'Novo'}),el('span',{textContent:'Antigo'})),...D.map((c,k)=>c.dificil?'':bt(c,k)).filter(Boolean),el('h2',{textContent:'Casos difíceis'}),...D.map((c,k)=>c.dificil?bt(c,k):'').filter(Boolean));
+addEventListener('resize',desenha);abre(0,false);
+</script></body></html>

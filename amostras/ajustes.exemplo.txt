@@ -1,0 +1,12 @@
+modo=registrar
+conta_treino=0
+conta_classificacao=1
+conta_corrida=1
+pontos_contato=2
+pontos_forte=4
+pontos_muro=3
+pontos_saida=1
+degrau=7|aviso|AVISO {piloto}: {total}/{limite} pontos de incidente
+degrau=13|aviso|ULTIMO AVISO {piloto}: {total}/{limite} pontos de incidente
+degrau=19|expulsar|{piloto} chegou a {total} pontos de incidente e sera expulso
+#fim
