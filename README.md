@@ -4,31 +4,25 @@
 
 Incident points for the Automobilista 2 dedicated server, charged only to the driver who caused the crash. A Lua addon, with no program to install.
 
-## How it started
+## What it solves
 
-Anyone who has joined an open lobby knows what the first corner is like. On my server, I wanted drivers to notice early that there are rules: hit someone, get points; get too many, you are out.
+The server's `Impact` event reports that two cars touched, but not who caused the contact, and the recorded force is similar on both sides. The addon identifies who is responsible by the path of the cars in the seconds before.
 
-I turned on the first version in May. In three months it recorded 21,151 incidents, and that file showed two flaws. In about 1,235 crashes, both drivers had been punished: the server says how hard two cars touched, but the force is almost the same on both sides, so whoever got hit was paying too. And each incident rewrote the whole history, which froze the server for about 230 ms.
+## Features
 
-The new version goes back over the seconds before the contact. Who was coming faster from behind? Who changed line? Who came back onto the track on top of someone? Brake checks took more work, because braking early is not a crime in itself. The addon had to learn where each car model normally brakes on each track before it could say that someone braked 80 metres too soon.
-
-When there is no way to tell, nobody pays. I would rather let one go than punish someone who was hit.
-
-## What it does
-
-| What | Why |
+| Feature | Description |
 |---|---|
-| **Blame by trajectory**: keeps the last seconds of every car's position and decides who hit from behind, dived, closed the door, rejoined on top of someone or braked for no reason | The force of the impact does not say who caused it; the path of both cars does |
-| **When in doubt, nobody pays** | An unfair penalty is worse than a missed one |
-| **Brake check detection**: learns where each car model usually brakes on each track | Someone who brakes hard 80 m before the normal point, with a clear track ahead, is the one who caused the crash |
-| **The victim does not pay** for the wall or the run-off right after being hit | Being hit already costs the race. It should not cost points too |
-| **Ping compensation** | The server receives each car's position at a different delay |
-| **Three modes**: record only, warn in chat, warn and kick | The organiser can check the decisions for a few races before letting it punish |
-| **One line per event** in a file per session | Recording an incident no longer stops the server |
+| **Blame by trajectory** | Recognises hits from behind, dives, closing the door, rejoining on top of another car and braking for no reason |
+| **No clear culprit, no points** | When in doubt, no driver is charged |
+| **Braking for no reason** | Learns where each car model usually brakes on each track and compares it with the braking at that moment |
+| **Protection for whoever was hit** | Wall contact and run-off right after being hit do not count |
+| **Ping compensation** | Discounts the delay in each car's position |
+| **Three modes** | Record only, warn in chat, or warn and kick |
+| **Record per session** | One line per event, in one file per session |
 
 ### Simulation results
 
-I built a page that animates every simulated crash, with the old and the new version side by side. In the image, car 1 hits car 2 from behind on the straight. The left list shows how many of the 40 repetitions each version got right (new: 40, old: 18). At the bottom, who paid: the old version charged car 2, the victim; the new one charged car 1.
+A page animates every simulated crash, with the previous and the current version side by side. In the image, car 1 hits car 2 from behind on the straight. The left list shows how many of the 40 repetitions each version got right (current: 40, previous: 18). The points charged are at the bottom: the previous version charged car 2, which was hit; the current one charged car 1.
 
 ![Simulated crash: new and old version side by side](docs/img/simulacoes.png)
 
@@ -46,16 +40,16 @@ To see the animations, download [`docs/simulacoes.html`](docs/simulacoes.html) a
 | One position every second | 777 of 920 | 95 |
 | First version, normal internet | about 25% | |
 
-The rules were tuned on these same cases, so a real race is still the test that counts. It has not been tested in one yet.
+The rules were tuned on these same cases. The addon has not been tested in a real race yet.
 
-## What Reiza could bring to the base game
+## Suggestions for the base game
 
 1. In the `Impact` event: who hit whom, relative speed and the position of both cars at the moment of contact. The game's physics knows this exactly; an addon has to reconstruct it.
 2. A native incident counter per driver, with limits set by the organiser, as in other simulators.
 3. Penalties through the Lua API: drive-through, stop & go, time and black flag. Today an addon can only send a chat message or kick.
 4. A documented update rate for car positions, or a history of the last seconds that an addon can ask for.
 5. `SavePersistentData` in the background, or a warning about its cost. With a large history it stops the server.
-6. Documentation of what the restricted Lua allows. I found out by trial that `os.remove`, `os.rename`, creating folders and `coroutine` are missing.
+6. Documentation of what the restricted Lua allows. Not available, for example: `os.remove`, `os.rename`, creating folders and `coroutine`.
 
 ## Download
 

@@ -4,31 +4,25 @@
 
 Pontos de incidente para o servidor dedicado do Automobilista 2, cobrados só de quem causou a batida. É um addon Lua, sem programa para instalar.
 
-## Como começou
+## O que resolve
 
-Quem já entrou num lobby aberto conhece a primeira curva. Eu queria que no meu servidor o piloto percebesse logo que ali existe regra: bateu, soma ponto; somou demais, sai.
+O evento `Impact` do servidor informa que dois carros se tocaram, mas não quem causou o contato, e a força registrada é parecida nos dois lados. O addon identifica o responsável pela trajetória dos carros nos segundos anteriores.
 
-Liguei a primeira versão em maio. Em três meses ela anotou 21.151 incidentes, e esse arquivo mostrou dois defeitos. Em cerca de 1.235 batidas, os dois pilotos tinham sido punidos: o servidor diz com que força dois carros se tocaram, mas a força é quase igual dos dois lados, então quem levava a batida pagava junto. E cada incidente regravava o histórico inteiro, o que parava o servidor por uns 230 ms.
+## Recursos
 
-A versão nova volta aos segundos antes do contato. Quem vinha mais rápido por trás? Quem mudou de linha? Quem voltou para a pista em cima de alguém? A freada sem motivo deu mais trabalho, porque frear cedo, sozinho, não é crime. O addon precisou aprender onde cada modelo de carro costuma frear em cada pista para poder dizer que alguém freou 80 metros antes da hora.
-
-Quando não dá para saber, ninguém paga. Prefiro deixar passar uma a punir quem foi atingido.
-
-## O que ele faz
-
-| O quê | Por quê |
+| Recurso | Descrição |
 |---|---|
-| **Culpa pela trajetória**: guarda os últimos segundos da posição de cada carro e decide quem bateu atrás, mergulhou, fechou a porta, voltou para a pista em cima de alguém ou freou sem motivo | A força da batida não diz quem causou; o caminho dos dois carros diz |
-| **Na dúvida, ninguém paga** | Uma punição injusta é pior do que uma que passou batida |
-| **Freada sem motivo**: aprende onde cada modelo de carro costuma frear em cada pista | Quem freia forte 80 m antes do ponto normal, com a pista livre à frente, é quem causou a batida |
-| **A vítima não paga** o muro ou a saída de pista logo depois de ser atingida | Ser atingido já custa a corrida. Não deveria custar pontos também |
-| **Desconto do ping** | O servidor recebe a posição de cada carro com um atraso diferente |
-| **Três modos**: só anotar, avisar no chat, avisar e expulsar | O organizador confere as decisões por algumas corridas antes de deixar punir |
-| **Uma linha por acontecimento** num arquivo por sessão | Gravar um incidente não para mais o servidor |
+| **Culpa pela trajetória** | Reconhece batida por trás, mergulho, fechada, volta à pista em cima de outro carro e freada sem motivo |
+| **Sem culpado claro, sem pontos** | Em caso de dúvida, nenhum piloto é cobrado |
+| **Freada sem motivo** | Aprende onde cada modelo de carro costuma frear em cada pista e compara com a freada do momento |
+| **Proteção de quem foi atingido** | Muro e saída de pista logo depois do contato não contam |
+| **Compensação do ping** | Desconta o atraso da posição de cada carro |
+| **Três modos** | Só anotar, avisar no chat, ou avisar e expulsar |
+| **Registro por sessão** | Uma linha por acontecimento, em um arquivo por sessão |
 
 ### Resultado das simulações
 
-Fiz uma página que anima cada batida simulada, com a versão antiga e a nova lado a lado. Na imagem, o carro 1 bate atrás do carro 2 na reta. A lista da esquerda mostra quantas das 40 repetições cada versão acertou (nova: 40, antiga: 18). Embaixo, quem pagou: a versão antiga cobrou do carro 2, a vítima; a nova cobrou do carro 1.
+Uma página anima cada batida simulada, com a versão anterior e a atual lado a lado. Na imagem, o carro 1 bate atrás do carro 2 na reta. A lista da esquerda mostra quantas das 40 repetições cada versão acertou (atual: 40, anterior: 18). Embaixo ficam os pontos cobrados: a versão anterior cobrou do carro 2, que foi atingido; a atual cobrou do carro 1.
 
 ![Batida simulada: versão nova e antiga lado a lado](docs/img/simulacoes.png)
 
@@ -46,16 +40,16 @@ Para ver as animações, baixe [`docs/simulacoes.html`](docs/simulacoes.html) e 
 | Uma posição por segundo | 777 de 920 | 95 |
 | Primeira versão, internet normal | cerca de 25% | |
 
-As regras foram ajustadas nesses mesmos casos, então a corrida de verdade continua sendo o teste que vale. Ele ainda não foi feito.
+As regras foram ajustadas nesses mesmos casos. O addon ainda não foi testado numa corrida real.
 
-## O que a Reiza poderia levar para o jogo base
+## Sugestões para o jogo base
 
 1. No evento `Impact`: quem bateu em quem, a velocidade relativa e a posição dos dois carros no momento do contato. A física do jogo sabe isso com exatidão; um addon precisa reconstruir.
 2. Um contador de incidentes por piloto no próprio jogo, com limites definidos por quem organiza, como em outros simuladores.
 3. Punições pela API Lua: drive-through, stop & go, tempo e bandeira preta. Hoje um addon só consegue mandar mensagem no chat ou expulsar.
 4. A frequência com que a posição dos carros chega, documentada, ou um histórico dos últimos segundos que o addon possa pedir.
 5. `SavePersistentData` em segundo plano, ou um aviso sobre o custo. Com um histórico grande, ele para o servidor.
-6. Documentação do que o Lua restrito permite. Descobri por tentativa que faltam `os.remove`, `os.rename`, criar pastas e `coroutine`.
+6. Documentação do que o Lua restrito permite. Não estão disponíveis, por exemplo, `os.remove`, `os.rename`, criação de pastas e `coroutine`.
 
 ## Download
 
