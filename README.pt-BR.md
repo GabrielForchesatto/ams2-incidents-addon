@@ -51,11 +51,19 @@ As regras foram ajustadas nesses mesmos casos. O addon ainda não foi testado nu
 5. `SavePersistentData` em segundo plano, ou um aviso sobre o custo. Com um histórico grande, ele para o servidor.
 6. Documentação do que o Lua restrito permite. Não estão disponíveis, por exemplo, `os.remove`, `os.rename`, criação de pastas e `coroutine`.
 
+## Antes de começar: o servidor dedicado
+
+O servidor dedicado é um aplicativo separado do jogo. Quem tem só o Automobilista 2 instalado não tem as pastas usadas aqui.
+
+1. Na Steam, abra a **Biblioteca**, troque **Jogos** por **Ferramentas** no filtro da lista, procure **Automobilista 2 - Dedicated Server** e instale. São cerca de 16 MB.
+2. Para abrir a pasta dele, clique com o botão direito no nome e escolha **Gerenciar › Explorar arquivos locais**. O padrão é `C:\Program Files (x86)\Steam\steamapps\common\Automobilista 2 - Dedicated Server`.
+3. Ele vem sem o arquivo de configuração. Copie `config_sample\server_game_controlled.cfg` para a pasta principal e mude o nome para `server.cfg`. Nesse modelo, a pista é escolhida no lobby; em `server_rotate_events.cfg`, é o servidor que escolhe.
+
 ## Download
 
 Em [Releases](https://github.com/GabrielForchesatto/ams2-incidents-addon/releases/latest):
 
-- `sms_incidents-2.2.zip`: só o addon.
+- `sms_incidents-2.2.1.zip`: só o addon.
 - `Source code (zip)`: o projeto inteiro, com o simulador e as amostras.
 
 Não há .exe: quem roda o addon é o próprio servidor. Para ter uma tela com resultados e ajustes, use o [AMS2 Hub](https://github.com/GabrielForchesatto/ams2-hub).

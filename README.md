@@ -51,11 +51,19 @@ The rules were tuned on these same cases. The addon has not been tested in a rea
 5. `SavePersistentData` in the background, or a warning about its cost. With a large history it stops the server.
 6. Documentation of what the restricted Lua allows. Not available, for example: `os.remove`, `os.rename`, creating folders and `coroutine`.
 
+## Before you start: the dedicated server
+
+The dedicated server is a separate application from the game. With only Automobilista 2 installed, the folders used here do not exist.
+
+1. In Steam, open the **Library**, switch **Games** to **Tools** in the list filter, search for **Automobilista 2 - Dedicated Server** and install it. It takes about 16 MB.
+2. To open its folder, right-click the name and choose **Manage › Browse local files**. The default is `C:\Program Files (x86)\Steam\steamapps\common\Automobilista 2 - Dedicated Server`.
+3. It comes without a configuration file. Copy `config_sample\server_game_controlled.cfg` to the main folder and rename it to `server.cfg`. In that sample the track is chosen in the lobby; in `server_rotate_events.cfg`, the server chooses it.
+
 ## Download
 
 In [Releases](https://github.com/GabrielForchesatto/ams2-incidents-addon/releases/latest):
 
-- `sms_incidents-2.2.zip`: the addon only.
+- `sms_incidents-2.2.1.zip`: the addon only.
 - `Source code (zip)`: the whole project, with the simulator and the samples.
 
 There is no .exe: the server itself runs the addon. For a screen with results and settings, use [AMS2 Hub](https://github.com/GabrielForchesatto/ams2-hub).
